@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  walletAddress String   @unique
+  username      String?  @unique
+  email         String?  @unique
+  avatar        String?
+  
+  // Stats
+  totalGames    Int      @default(0)
+  totalWins     Int      @default(0)
+  totalLosses   Int      @default(0)
+  totalEarned   BigInt   @default(0)
+  totalSpent    BigInt   @default(0)
+  
+  // Tokens
+  tokenBalance  BigInt   @default(0)
+  stakedTokens  BigInt   @default(0)
+  
+  // Timestamps
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  lastLoginAt   DateTime @default(now())
+  
+  // Relations
+  gameMatches   GameMatch[]
+  gameActions   GameAction[]
+  transactions  Transaction[]
+  leaderboardEntries LeaderboardEntry[]
+  
+  @@map("users")
+}
+
+model GameType {
+  id            String   @id @default(cuid())
+  name          String   @unique // "reaction_duel", "memory_pattern", "puzzle_race"
+  displayName   String   // "Reaction Duel"
+  description   String
+  
+  // Game Economics
+  entryFee      BigInt   // Token amount required to play
+  winReward     BigInt   // Token amount winner receives
+  
+  // Game Settings
+  maxPlayers    Int      @default(2)
+  minPlayers    Int      @default(2)
+  duration      Int      // Game duration in seconds
+  
+  // Game Rules & Settings (JSON)
+  rules         Json     @default("{}")
+  settings      Json     @default("{}")
+  
+  // Status
+  isActive      Boolean  @default(true)
+  
+  // Timestamps
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relations
+  gameMatches   GameMatch[]
+  
+  @@map("game_types")
+}
+
+model GameMatch {
+  id            String   @id @default(cuid())
+  gameTypeId    String
+  
+  // Match Info
+  status        String   // "waiting", "active", "completed", "cancelled"
+  maxPlayers    Int      @default(2)
+  currentPlayers Int     @default(0)
+  
+  // Game Data
+  gameData      Json     @default("{}")  // Game-specific state
+  startedAt     DateTime?
+  endedAt       DateTime?
+  winnerId      String?
+  
+  // Economics
+  entryFee      BigInt   // Snapshot of entry fee at match creation
+  totalPrize    BigInt   @default(0)
+  
+  // Timestamps
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relations
+  gameType      GameType @relation(fields: [gameTypeId], references: [id])
+  players       User[]
+  gameActions   GameAction[]
+  transactions  Transaction[]
+  
+  @@map("game_matches")
+}
+
+model GameAction {
+  id          String   @id @default(cuid())
+  gameMatchId String
+  userId      String
+  
+  // Action Data
+  actionType  String   // "click", "move", "answer", etc.
+  actionData  Json     @default("{}")
+  timestamp   DateTime @default(now())
+  
+  // Relations
+  gameMatch   GameMatch @relation(fields: [gameMatchId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+  
+  @@map("game_actions")
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  gameMatchId String?
+  
+  // Transaction Details
+  type        String   // "entry_fee", "win_reward", "stake", "unstake"
+  amount      BigInt
+  tokenMint   String?  // Solana token mint address
+  signature   String?  // Solana transaction signature
+  
+  // Status
+  status      String   @default("pending") // "pending", "confirmed", "failed"
+  
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  user        User      @relation(fields: [userId], references: [id])
+  gameMatch   GameMatch? @relation(fields: [gameMatchId], references: [id])
+  
+  @@map("transactions")
+}
+
+model LeaderboardEntry {
+  id          String   @id @default(cuid())
+  userId      String
+  gameTypeId  String?
+  
+  // Stats
+  rank        Int
+  score       Int
+  gamesPlayed Int      @default(0)
+  winRate     Float    @default(0.0)
+  totalEarned BigInt   @default(0)
+  
+  // Period
+  period      String   // "daily", "weekly", "monthly", "all_time"
+  periodStart DateTime
+  periodEnd   DateTime
+  
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  user        User      @relation(fields: [userId], references: [id])
+  
+  @@unique([userId, period, periodStart])
+  @@map("leaderboard_entries")
+}
+
+model SystemSettings {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("system_settings")
+}

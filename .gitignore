@@ -1,0 +1,91 @@
+# ======================
+# General
+# ======================
+node_modules/
+dist/
+build/
+.cache/
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ======================
+# OS Files
+# ======================
+.DS_Store
+Thumbs.db
+
+# ======================
+# Logs
+# ======================
+logs
+*.log
+*.log.*
+*.out
+*.err
+lerna-debug.log
+
+# ======================
+# Backend (Node.js + Prisma)
+# ======================
+backend/node_modules/
+backend/dist/
+backend/build/
+backend/coverage/
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+backend/prisma/migrations/
+
+# ======================
+# Frontend (React + Vite/CRA)
+# ======================
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.next/
+frontend/.turbo/
+frontend/coverage/
+frontend/.eslintcache
+
+# ======================
+# Token (Solana scripts)
+# ======================
+token/node_modules/
+token/dist/
+token/build/
+
+# ======================
+# Docker & Runtime
+# ======================
+docker-compose.override.yml
+*.pid
+*.seed
+*.bak
+*.tmp
+*.swp
+*.swo
+
+# ======================
+# IDE & Editor
+# ======================
+.vscode/
+.idea/
+*.iml
+*.sublime-workspace
+*.sublime-project
+
+# ======================
+# Others
+# ======================
+coverage/
+tmp/
+.cache/
+.eslintcache
+.stylelintcache
+*.tgz
+*.zip
+*.tar.gz

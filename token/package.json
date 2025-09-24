@@ -1,0 +1,20 @@
+{
+  "name": "meme-game-token",
+  "version": "1.0.0",
+  "description": "Solana SPL Token for P2E Gaming Platform",
+  "main": "create-token.js",
+  "scripts": {
+    "create": "node create-token.js",
+    "mint": "node scripts/mint-tokens.js",
+    "burn": "node scripts/burn-tokens.js"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.87.6",
+    "@solana/spl-token": "^0.4.0",
+    "bs58": "^5.0.0",
+    "dotenv": "^16.3.1"
+  },
+  "keywords": ["solana", "spl-token", "gaming", "p2e"],
+  "author": "P2E Gaming Team",
+  "license": "MIT"
+}
